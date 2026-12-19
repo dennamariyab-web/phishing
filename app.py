@@ -84,8 +84,8 @@ MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_SECONDS = 300
 _failed_logins = {}
 
-# Simple email format check (accepts reserved ".example" domains)
-EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# Match HTML5 <input type="email"> so local dummy addresses like "demo@campus" also save cleanly
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+$")
 
 
 def get_db_connection():

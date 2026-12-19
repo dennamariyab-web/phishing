@@ -114,7 +114,16 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       if (!response.ok) {
-        saveStatus.textContent = " Local results log could not save this entry.";
+        let reason = "Local results log could not save this entry.";
+        try {
+          const errData = await response.json();
+          if (errData && typeof errData.error === "string") {
+            reason = errData.error;
+          }
+        } catch (_parseErr) {
+          // Keep default message when response isn't JSON
+        }
+        saveStatus.textContent = ` ${reason}`;
         return;
       }
 
