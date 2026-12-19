@@ -120,11 +120,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const data = await response.json();
       saveStatus.textContent =
-        ` Logged to Simulation Results as Participant ${data.participant_id} (no password stored).`;
+        ` Recorded for the administrator as Participant ${data.participant_id} (no password stored).`;
     } catch (_error) {
       // Gracefully keep the simulation working even if opened offline without Flask
       saveStatus.textContent =
-        " Start the local Flask server (app.py) to record attempts on the Simulation Results page.";
+        " Start the local Flask server (app.py) to record attempts for the administrator.";
     }
   }
 

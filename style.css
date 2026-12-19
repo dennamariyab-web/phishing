@@ -742,7 +742,43 @@ body {
 .results-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.55rem;
+}
+
+.inline-form {
+  margin: 0;
+  display: inline-flex;
+}
+
+.admin-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.48rem 0.8rem;
+  border-radius: 999px;
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.action-link--logout {
+  font-family: inherit;
+  border: 1px solid #fca5a5;
+  background-color: #fef2f2;
+  color: #991b1b;
+  cursor: pointer;
+}
+
+.action-link--logout:hover {
+  background-color: #fee2e2;
+}
+
+.admin-back-wrap {
+  margin-top: 1.1rem;
+  text-align: center;
+  font-size: 0.88rem;
 }
 
 .action-link {

@@ -42,8 +42,13 @@
         </div>
 
         <div class="results-actions">
+          <span class="admin-pill" title="Signed in administrator">Admin: {{ admin_user }}</span>
           <a href="/" class="action-link action-link--primary">&larr; Back to Simulation</a>
           <a href="/results" class="action-link action-link--ghost">Refresh</a>
+          <form action="/admin/logout" method="post" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="action-link action-link--logout">Log Out</button>
+          </form>
         </div>
       </div>
 
@@ -119,6 +124,7 @@
           method="post"
           onsubmit="return confirm('Clear all saved simulation records from SQLite?');"
         >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <button type="submit" class="btn-danger-outline">Clear All Results</button>
         </form>
       </div>

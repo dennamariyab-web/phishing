@@ -7,30 +7,51 @@ Stores ONLY non-sensitive training simulation metadata:
   - submitted_at    (server date & time of submission)
   - form_submitted  (1 = Yes, 0 = No)
 
+ADMIN-ONLY ACCESS:
+  - Only the signed-in administrator can view (/results) or clear
+    (/results/clear) recorded simulation details.
+  - Set your own credentials with environment variables:
+      PHISHGUARD_ADMIN_USER          (default: "admin")
+      PHISHGUARD_ADMIN_PASSWORD      (hashed in memory on startup)
+      PHISHGUARD_ADMIN_PASSWORD_HASH (optional pre-hashed value)
+      PHISHGUARD_SECRET_KEY          (optional Flask session secret)
+  - If no admin password env var is set, a strong random password is
+    generated at startup and printed once in this server console.
+
 SECURITY RULES ENFORCED HERE:
   - There is NO password column in the database.
-  - Any unexpected "password" field sent to the API is ignored.
-  - No emails or form inputs are printed or logged.
+  - Any unexpected "password" field sent to /api/submissions is ignored.
+  - No participant emails or form inputs are printed or logged.
   - All SQL queries use "?" placeholders to prevent SQL injection.
-  - Jinja2 auto-escaping is enabled to prevent XSS on /results.
+  - Jinja2 auto-escaping is enabled to prevent XSS.
+  - CSRF tokens protect all admin POST actions.
+  - Failed admin logins are rate-limited in memory.
+  - Admin pages send Cache-Control: no-store to prevent back-button leaks.
   - Runs strictly on 127.0.0.1 (local machine only).
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
+from functools import wraps
+import hmac
+import os
 from pathlib import Path
 import re
 import secrets
 import sqlite3
+import time
 
 from flask import (
     Flask,
+    abort,
     jsonify,
     redirect,
     render_template,
     request,
     send_from_directory,
+    session,
     url_for,
 )
+from werkzeug.security import check_password_hash, generate_password_hash
 
 # Resolve paths relative to this file so it runs cleanly from any folder
 BASE_DIR = Path(__file__).resolve().parent
@@ -38,7 +59,32 @@ DB_PATH = BASE_DIR / "phishguard.db"
 
 app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
 
-# Simple email format check (not overly strict, accepts ".example" domains)
+# Session security configuration
+app.config["SECRET_KEY"] = os.environ.get("PHISHGUARD_SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
+
+# Admin credentials (never hardcoded in source control)
+ADMIN_USERNAME = os.environ.get("PHISHGUARD_ADMIN_USER", "admin").strip() or "admin"
+_env_hash = os.environ.get("PHISHGUARD_ADMIN_PASSWORD_HASH", "").strip()
+_env_password = os.environ.get("PHISHGUARD_ADMIN_PASSWORD", "")
+_GENERATED_STARTUP_PASSWORD = None
+
+if _env_hash:
+    ADMIN_PASSWORD_HASH = _env_hash
+elif _env_password:
+    ADMIN_PASSWORD_HASH = generate_password_hash(_env_password)
+else:
+    _GENERATED_STARTUP_PASSWORD = secrets.token_urlsafe(12)
+    ADMIN_PASSWORD_HASH = generate_password_hash(_GENERATED_STARTUP_PASSWORD)
+
+# Simple in-memory rate limit for admin login (5 failed attempts / 5 minutes / IP)
+MAX_FAILED_ATTEMPTS = 5
+LOCKOUT_SECONDS = 300
+_failed_logins = {}
+
+# Simple email format check (accepts reserved ".example" domains)
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -71,6 +117,60 @@ def generate_participant_id():
     return f"PG-{secrets.token_hex(3).upper()}"
 
 
+def get_csrf_token():
+    """Get or create a per-session CSRF token."""
+    token = session.get("csrf_token")
+    if not token:
+        token = secrets.token_hex(32)
+        session["csrf_token"] = token
+    return token
+
+
+def verify_csrf_token():
+    """Verify the submitted CSRF token using constant-time comparison."""
+    expected = session.get("csrf_token", "")
+    provided = request.form.get("csrf_token", "")
+    if not expected or not provided or not hmac.compare_digest(expected, provided):
+        abort(403, description="Invalid or missing CSRF token.")
+
+
+def is_rate_limited(client_ip):
+    """Return True if this IP has too many recent failed admin login attempts."""
+    now = time.time()
+    recent = [ts for ts in _failed_logins.get(client_ip, []) if now - ts < LOCKOUT_SECONDS]
+    _failed_logins[client_ip] = recent
+    return len(recent) >= MAX_FAILED_ATTEMPTS
+
+
+def record_failed_login(client_ip):
+    """Track a failed admin login attempt."""
+    now = time.time()
+    recent = [ts for ts in _failed_logins.get(client_ip, []) if now - ts < LOCKOUT_SECONDS]
+    recent.append(now)
+    _failed_logins[client_ip] = recent
+
+
+def clear_failed_logins(client_ip):
+    """Reset failed login counter after a successful login."""
+    _failed_logins.pop(client_ip, None)
+
+
+def is_admin_authenticated():
+    """Return True when the current session belongs to the administrator."""
+    return session.get("is_admin") is True
+
+
+def admin_required(view_func):
+    """Decorator that restricts a route to the signed-in administrator."""
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        if not is_admin_authenticated():
+            return redirect(url_for("admin_login"))
+        return view_func(*args, **kwargs)
+
+    return wrapped
+
+
 @app.after_request
 def add_security_headers(response):
     """Add basic HTTP security headers for good cybersecurity hygiene."""
@@ -81,7 +181,7 @@ def add_security_headers(response):
 
 
 # -----------------------------------------------------------------
-# Static Simulation Page Routes
+# Public Simulation Page Routes
 # -----------------------------------------------------------------
 
 @app.route("/")
@@ -151,12 +251,69 @@ def create_submission():
 
 
 # -----------------------------------------------------------------
-# Simulation Results Page Routes
+# Admin Authentication Routes
+# -----------------------------------------------------------------
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    """Administrator login page required before viewing simulation details."""
+    if is_admin_authenticated():
+        return redirect(url_for("results"))
+
+    error = None
+    status_code = 200
+    client_ip = request.remote_addr or "local"
+
+    if request.method == "POST":
+        verify_csrf_token()
+
+        if is_rate_limited(client_ip):
+            error = "Too many failed attempts. Please wait 5 minutes and try again."
+            status_code = 429
+        else:
+            username = request.form.get("username", "").strip()
+            password = request.form.get("password", "")
+
+            username_ok = hmac.compare_digest(username, ADMIN_USERNAME)
+            password_ok = check_password_hash(ADMIN_PASSWORD_HASH, password)
+
+            if username_ok and password_ok:
+                clear_failed_logins(client_ip)
+                session.clear()  # Regenerate session state on login
+                session.permanent = True
+                session["is_admin"] = True
+                session["admin_user"] = ADMIN_USERNAME
+                session["csrf_token"] = secrets.token_hex(32)
+                return redirect(url_for("results"))
+
+            record_failed_login(client_ip)
+            error = "Invalid administrator username or password."
+            status_code = 401
+
+    response = app.make_response(
+        render_template("admin_login.html", error=error, csrf_token=get_csrf_token())
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return response, status_code
+
+
+@app.route("/admin/logout", methods=["POST"])
+@admin_required
+def admin_logout():
+    """Log out the administrator and clear the session."""
+    verify_csrf_token()
+    session.clear()
+    return redirect(url_for("admin_login"))
+
+
+# -----------------------------------------------------------------
+# Admin-Only Simulation Results Routes
 # -----------------------------------------------------------------
 
 @app.route("/results")
+@admin_required
 def results():
-    """Render the Simulation Results table from SQLite."""
+    """Render the Simulation Results table from SQLite (admin only)."""
     with get_db_connection() as conn:
         rows = conn.execute(
             """
@@ -169,17 +326,26 @@ def results():
     total_count = len(rows)
     submitted_count = sum(1 for row in rows if row["form_submitted"] == 1)
 
-    return render_template(
-        "results.html",
-        submissions=rows,
-        total_count=total_count,
-        submitted_count=submitted_count,
+    response = app.make_response(
+        render_template(
+            "results.html",
+            submissions=rows,
+            total_count=total_count,
+            submitted_count=submitted_count,
+            admin_user=session.get("admin_user", ADMIN_USERNAME),
+            csrf_token=get_csrf_token(),
+        )
     )
+    # Prevent browsers from caching sensitive admin views after logout
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/results/clear", methods=["POST"])
+@admin_required
 def clear_results():
-    """Delete all stored training records (useful for resetting a classroom demo)."""
+    """Delete all stored training records (admin only)."""
+    verify_csrf_token()
     with get_db_connection() as conn:
         conn.execute("DELETE FROM submissions")
         conn.commit()
@@ -192,7 +358,10 @@ init_db()
 
 
 if __name__ == "__main__":
-    # Bind strictly to localhost (127.0.0.1) so it is only accessible on this computer
     print("PhishGuard running at http://127.0.0.1:8080")
-    print("Simulation Results at http://127.0.0.1:8080/results")
+    print("Admin Results Login at http://127.0.0.1:8080/admin/login")
+    if _GENERATED_STARTUP_PASSWORD:
+        print(f"Generated Admin Username: {ADMIN_USERNAME}")
+        print(f"Generated Admin Password (this session only): {_GENERATED_STARTUP_PASSWORD}")
+        print("Tip: Set PHISHGUARD_ADMIN_PASSWORD in your environment to choose your own.")
     app.run(host="127.0.0.1", port=8080, debug=False)
