@@ -1,0 +1,1013 @@
+/* =========================================================
+   PhishGuard — Cybersecurity Awareness Simulator Stylesheet
+   Theme: Dark blue cybersecurity backdrop + crisp white card
+   No external fonts or URLs are used so it works 100% offline.
+   ========================================================= */
+
+/* 1. Color & Typography Variables (easy for beginners to tweak) */
+:root {
+  --bg-deep: #071426;
+  --bg-mid: #0d2240;
+  --bg-accent: #133660;
+  --card-bg: #ffffff;
+  --text-dark: #1e293b;
+  --text-muted: #526074;
+  --text-light: #e2e8f0;
+  --border-light: #cbd5e1;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --cyan: #38bdf8;
+  --warning-bg: #fef3c7;
+  --warning-border: #f59e0b;
+  --warning-text: #78350f;
+  --danger-bg: #fef2f2;
+  --danger-border: #ef4444;
+  --danger-text: #991b1b;
+  --success-bg: #ecfdf5;
+  --success-border: #10b981;
+  --success-text: #065f46;
+  --radius-card: 16px;
+  --radius-input: 10px;
+  --shadow-card: 0 24px 60px rgba(2, 8, 23, 0.55);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* 2. Reset & Base Layout */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Ensure the HTML [hidden] attribute always hides elements */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--text-light);
+  line-height: 1.5;
+
+  /* Dark blue gradient with a subtle cybersecurity grid overlay */
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 42%),
+    radial-gradient(circle at 80% 80%, rgba(29, 78, 216, 0.22), transparent 45%),
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-accent) 100%);
+  background-size: auto, auto, 36px 36px, 36px 36px, auto;
+}
+
+/* Reusable inline SVG icon sizing */
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+/* 3. Top Training Simulation Warning Banner */
+.sim-banner {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+  border-bottom: 2px solid var(--warning-border);
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+}
+
+.sim-banner__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  text-align: center;
+}
+
+.sim-banner p {
+  margin: 0;
+}
+
+.icon--banner {
+  color: #b45309;
+}
+
+/* 4. Main Page Wrapper */
+.page {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 2rem 1rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Widens gently when the educational feedback card is visible */
+.page:has(#education-panel:not([hidden])) {
+  max-width: 680px;
+}
+
+/* PhishGuard pill badge above the card */
+.project-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.95rem;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+  background-color: rgba(15, 39, 68, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.icon--shield {
+  width: 17px;
+  height: 17px;
+  color: var(--cyan);
+}
+
+/* 5. Simulated Browser Address Bar */
+.fake-browser-bar {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.75rem;
+  background-color: #0b1c33;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(2, 8, 23, 0.35);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot--red { background-color: #f87171; }
+.dot--yellow { background-color: #fbbf24; }
+.dot--green { background-color: #34d399; }
+
+.fake-url {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  margin-left: 0.25rem;
+  border-radius: 7px;
+  background-color: #162d4d;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  overflow: hidden;
+}
+
+.fake-url__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fake-url__text strong {
+  color: #fde68a;
+}
+
+.icon--lock {
+  width: 14px;
+  height: 14px;
+  color: #94a3b8;
+}
+
+.hint-btn {
+  padding: 0.28rem 0.55rem;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 7px;
+  background-color: transparent;
+  color: #7dd3fc;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hint-btn:hover,
+.hint-btn:focus-visible {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+  outline: none;
+}
+
+.url-hint {
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: 0.85rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 10px;
+  background-color: #102a49;
+  border-left: 4px solid var(--cyan);
+  color: #e0f2fe;
+  font-size: 0.83rem;
+}
+
+.url-hint code {
+  font-family: var(--font-mono);
+  color: #fde68a;
+  font-size: 0.8rem;
+}
+
+/* 6. White Login Card & Educational Card */
+.card {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--card-bg);
+  color: var(--text-dark);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  animation: cardFadeIn 0.35s ease;
+}
+
+.card--education {
+  max-width: 640px;
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Campus Portal header inside login card */
+.portal-header {
+  text-align: center;
+  margin-bottom: 1.35rem;
+}
+
+.portal-logo {
+  display: inline-flex;
+  margin-bottom: 0.65rem;
+}
+
+.portal-logo__svg {
+  width: 56px;
+  height: 56px;
+}
+
+.portal-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.portal-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+/* Simulated urgency strip inside the card */
+.notice-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1.25rem;
+  border-radius: 10px;
+  background-color: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  font-size: 0.83rem;
+}
+
+.notice-strip__tag {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #c2410c;
+}
+
+.notice-strip p {
+  margin: 0;
+}
+
+/* 7. Form Controls */
+.form-group {
+  margin-bottom: 1.15rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.72rem 0.9rem;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-input);
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: #0f172a;
+  background-color: #f8fafc;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.form-input::placeholder {
+  color: #94a3b8;
+}
+
+.form-input:hover {
+  border-color: #94a3b8;
+}
+
+.form-input:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+}
+
+/* Password input with inline show/hide button */
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input--password {
+  padding-right: 4.5rem;
+}
+
+.toggle-pw-btn {
+  position: absolute;
+  right: 0.55rem;
+  padding: 0.3rem 0.55rem;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle-pw-btn:hover,
+.toggle-pw-btn:focus-visible {
+  background-color: #eff6ff;
+  outline: 2px solid rgba(29, 78, 216, 0.35);
+}
+
+.field-help {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.field-help code {
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+  background-color: #f1f5f9;
+  font-family: var(--font-mono);
+  color: #0f172a;
+}
+
+/* Inline validation error */
+.form-error {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  background-color: var(--danger-bg);
+  border: 1px solid #fecaca;
+  color: var(--danger-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 0.82rem 1.2rem;
+  border: none;
+  border-radius: var(--radius-input);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.btn:active {
+  transform: scale(0.99);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(56, 189, 248, 0.75);
+  outline-offset: 2px;
+}
+
+.btn--primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+}
+
+.btn--primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn--secondary {
+  margin-top: 1.25rem;
+  background-color: #0f2744;
+  color: #ffffff;
+}
+
+.btn--secondary:hover {
+  background-color: #163a66;
+}
+
+.card-disclaimer {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* 8. Educational Feedback Panel Styles */
+.edu-header {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.edu-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--danger-bg);
+  border: 1px solid #fecaca;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon--edu {
+  width: 26px;
+  height: 26px;
+  color: var(--danger-border);
+}
+
+.edu-eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--danger-text);
+}
+
+.edu-title {
+  margin: 0.1rem 0 0;
+  font-size: 1.38rem;
+  color: #0f172a;
+}
+
+.edu-title:focus {
+  outline: none;
+}
+
+.edu-intro {
+  margin: 0 0 1.1rem;
+  font-size: 0.94rem;
+  color: var(--text-dark);
+}
+
+/* Green privacy confirmation box */
+.privacy-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.35rem;
+  border-radius: 10px;
+  background-color: var(--success-bg);
+  border: 1px solid #6ee7b7;
+  color: var(--success-text);
+  font-size: 0.88rem;
+}
+
+.icon--check {
+  margin-top: 2px;
+  color: var(--success-border);
+}
+
+.section-heading {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+/* Responsive grid of phishing tactics */
+.tactics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.tactic-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: 10px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.tactic-card h4 {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  color: #0f2744;
+}
+
+.tactic-card p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.tactic-card code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #9a3412;
+  background-color: #ffedd5;
+  padding: 0.05rem 0.28rem;
+  border-radius: 4px;
+}
+
+/* Interactive red-flag checklist */
+.checklist-box {
+  padding: 1rem;
+  margin-bottom: 1.1rem;
+  border-radius: 10px;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.87rem;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.checklist-item input {
+  margin-top: 0.22rem;
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.checklist-item code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #1e3a8a;
+}
+
+.checklist-feedback {
+  margin: 0.6rem 0 0;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #1e40af;
+}
+
+/* Safety tips box */
+.tips-box {
+  padding: 0.95rem 1.05rem;
+  border-radius: 10px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.tips-box ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.86rem;
+  color: var(--text-dark);
+}
+
+.tips-box li + li {
+  margin-top: 0.35rem;
+}
+
+/* 9. Footer */
+.footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.footer p {
+  margin: 0;
+}
+
+.inline-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.inline-link:hover {
+  color: var(--primary-hover);
+}
+
+.footer-link {
+  color: #7dd3fc;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.footer-link:hover {
+  color: #e0f2fe;
+}
+
+.save-status {
+  display: block;
+  margin-top: 0.35rem;
+  font-weight: 600;
+}
+
+.edu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.edu-actions .btn--secondary {
+  margin-top: 0;
+}
+
+.btn--outline-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border: 1.5px solid var(--primary);
+  background-color: #eff6ff;
+  color: var(--primary);
+}
+
+.btn--outline-link:hover {
+  background-color: #dbeafe;
+  color: var(--primary-hover);
+}
+
+/* =========================================================
+   11. Simulation Results Page Styles (/results)
+   ========================================================= */
+.page--wide {
+  max-width: 1020px;
+}
+
+.card--results {
+  max-width: 960px;
+}
+
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.results-eyebrow {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary);
+}
+
+.results-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.65rem;
+  color: #0f172a;
+}
+
+.results-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.58rem 0.95rem;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.action-link--primary {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.action-link--primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.action-link--ghost {
+  background-color: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+.action-link--ghost:hover {
+  background-color: #e2e8f0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.2rem;
+}
+
+.stat-card {
+  padding: 0.95rem 1.05rem;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stat-card--safe {
+  background-color: var(--success-bg);
+  border-color: #a7f3d0;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stat-card--safe .stat-label,
+.stat-card--safe .stat-value,
+.stat-card--safe .stat-note {
+  color: var(--success-text);
+}
+
+.stat-value {
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: #0f172a;
+}
+
+.stat-note {
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+  font-size: 0.88rem;
+}
+
+.results-table thead {
+  background-color: #0f2744;
+  color: #f8fafc;
+}
+
+.results-table th,
+.results-table td {
+  padding: 0.8rem 0.95rem;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.results-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.results-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.id-pill {
+  padding: 0.2rem 0.48rem;
+  border-radius: 6px;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.email-cell {
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.time-cell {
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.status-badge--yes {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.status-badge--no {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.status-badge--safe {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid #a7f3d0;
+}
+
+.results-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.results-count-note {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.results-count-note code {
+  font-family: var(--font-mono);
+  color: #0f172a;
+  background-color: #f1f5f9;
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+}
+
+.btn-danger-outline {
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background-color: #fef2f2;
+  color: #991b1b;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-danger-outline:hover {
+  background-color: #fee2e2;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+
+.empty-state h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+  color: #0f172a;
+}
+
+.empty-state p {
+  margin: 0 auto 1.1rem;
+  max-width: 440px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* 12. Responsive Adjustments for Smaller Screens */
+@media (max-width: 640px) {
+  .stats-grid,
+  .edu-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .sim-banner__inner {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .page {
+    padding: 1.25rem 0.85rem 2rem;
+  }
+
+  .card {
+    padding: 1.4rem 1.2rem;
+  }
+
+  .tactics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .edu-header {
+    align-items: flex-start;
+  }
+
+  .edu-title {
+    font-size: 1.2rem;
+  }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+  .btn,
+  .form-input,
+  .hint-btn {
+    transition: none;
+  }
+}

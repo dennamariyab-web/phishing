@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard — Campus Portal (Training Simulation)</title>
+  <!-- External CSS file (no external CDNs or websites are loaded) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- =========================================================
+       TOP WARNING BANNER
+       Always visible so users immediately know this is a safe,
+       fictional cybersecurity awareness training simulation.
+       ========================================================= -->
+  <header class="sim-banner" role="banner" aria-label="Simulation Warning">
+    <div class="sim-banner__inner">
+      <svg class="icon icon--banner" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2L1.5 20.5h21L12 2zm0 5.2l6.9 11.8H5.1L12 7.2zM11 10.5v4h2v-4h-2zm0 5.5v2h2v-2h-2z"/>
+      </svg>
+      <p>
+        <strong>Cybersecurity Training Simulation (PhishGuard):</strong>
+        This is a fictional <em>Campus Portal</em> awareness demo.
+        <strong>Do not enter a real email or password.</strong>
+        Only your dummy email, generated participant ID, and timestamp are saved locally;
+        passwords are never sent, saved, logged, or displayed.
+      </p>
+    </div>
+  </header>
+
+  <!-- Main centered layout container -->
+  <main class="page">
+    <!-- Small PhishGuard brand label above the card -->
+    <div class="project-badge" aria-label="PhishGuard Project">
+      <svg class="icon icon--shield" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2l8 3.6v5.9c0 5.1-3.4 9.8-8 11-4.6-1.2-8-5.9-8-11V5.6L12 2zm0 2.2L6 6.9v4.6c0 4 2.5 7.8 6 8.9 3.5-1.1 6-4.9 6-8.9V6.9l-6-2.7zm-1.1 10.6l4.6-4.6-1.4-1.4-3.2 3.2-1.5-1.5-1.4 1.4 2.9 2.9z"/>
+      </svg>
+      <span>PhishGuard &bull; Phishing Awareness Simulator</span>
+    </div>
+
+    <!-- =======================================================
+         SIMULATED ADDRESS BAR (EDUCATIONAL VISUAL)
+         Uses the reserved ".example" domain (never a real site).
+         ======================================================= -->
+    <div class="fake-browser-bar" aria-label="Simulated browser address bar">
+      <span class="dot dot--red" aria-hidden="true"></span>
+      <span class="dot dot--yellow" aria-hidden="true"></span>
+      <span class="dot dot--green" aria-hidden="true"></span>
+      <div class="fake-url" id="fake-url">
+        <svg class="icon icon--lock" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M17 9h-1V7a4 4 0 00-8 0v2H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-2a2 2 0 014 0v2h-4V7zm7 12H7v-8h10v8z"/>
+        </svg>
+        <span class="fake-url__text">https://<strong>campus-portal-verify.example</strong>/login</span>
+      </div>
+      <button
+        type="button"
+        class="hint-btn"
+        id="hint-toggle-btn"
+        aria-expanded="false"
+        aria-controls="url-hint"
+      >
+        Hint?
+      </button>
+    </div>
+
+    <!-- Collapsible hint explaining why the simulated URL is suspicious -->
+    <div class="url-hint" id="url-hint" role="note" hidden>
+      <strong>Spot the clue:</strong> A padlock (HTTPS) only means the connection is encrypted—it does
+      <em>not</em> prove a site is trustworthy. Always check the domain name carefully!
+      Here, <code>campus-portal-verify.example</code> is a fictional look-alike domain.
+    </div>
+
+    <!-- =======================================================
+         VIEW 1: FICTIONAL CAMPUS PORTAL LOGIN CARD
+         ======================================================= -->
+    <section class="card" id="login-card" aria-labelledby="portal-title">
+      <!-- Fictional Campus Portal branding (original SVG emblem) -->
+      <div class="portal-header">
+        <div class="portal-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="portal-logo__svg">
+            <rect x="4" y="4" width="40" height="40" rx="10" fill="#0f2744"/>
+            <path d="M24 12L9 19.5 24 27l15-7.5L24 12z" fill="#38bdf8"/>
+            <path d="M15 23.2V31c0 2.8 4 5 9 5s9-2.2 9-5v-7.8l-9 4.5-9-4.5z" fill="#ffffff"/>
+            <path d="M36 21.5V31h2V20.5l-2 1z" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <h1 id="portal-title" class="portal-title">Campus Portal</h1>
+        <p class="portal-subtitle">Student &amp; Faculty Account Verification</p>
+      </div>
+
+      <!-- Fictional urgency banner (common phishing tactic to study) -->
+      <div class="notice-strip" role="note">
+        <span class="notice-strip__tag">Simulated Notice</span>
+        <p>Please sign in to confirm your fictional campus account before it is temporarily paused.</p>
+      </div>
+
+      <!--
+        Login Form:
+        - No "action" attribute so it never submits to an external URL.
+        - autocomplete="off" discourages browsers from offering real passwords.
+        - JavaScript intercepts the submit event and clears fields immediately.
+      -->
+      <form id="login-form" autocomplete="off" novalidate>
+        <!-- Email Field -->
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-input"
+            placeholder="demo.student@campus-portal.example"
+            autocomplete="off"
+            required
+          >
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-input form-input--password"
+              placeholder="Enter any fake/dummy password"
+              autocomplete="new-password"
+              required
+            >
+            <button
+              type="button"
+              id="toggle-password-btn"
+              class="toggle-pw-btn"
+              aria-label="Show dummy password"
+              aria-pressed="false"
+            >
+              Show
+            </button>
+          </div>
+          <p class="field-help">Training reminder: use a made-up word like <code>demo123</code>.</p>
+        </div>
+
+        <!-- Inline validation error area (populated safely via textContent) -->
+        <p class="form-error" id="form-error" role="alert" aria-live="polite" hidden></p>
+
+        <!-- Primary Demo Login Button -->
+        <button type="submit" class="btn btn--primary" id="demo-login-btn">
+          Demo Login
+        </button>
+
+        <!-- Safe helper note below the button -->
+        <p class="card-disclaimer">
+          Local training simulation: only your dummy email and timestamp are saved to
+          <a href="/results" class="inline-link">Simulation Results</a>.
+          Submitted passwords are <strong>never sent, saved, logged, or displayed.</strong>
+        </p>
+      </form>
+    </section>
+
+    <!-- =======================================================
+         VIEW 2: EDUCATIONAL PHISHING FEEDBACK PANEL
+         Shown after the user submits dummy credentials.
+         ======================================================= -->
+    <section
+      class="card card--education"
+      id="education-panel"
+      aria-labelledby="edu-title"
+      hidden
+    >
+      <div class="edu-header">
+        <div class="edu-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="icon icon--edu">
+            <path d="M12 2L1.5 20.5h21L12 2zm0 5.2l6.9 11.8H5.1L12 7.2zM11 10.5v4h2v-4h-2zm0 5.5v2h2v-2h-2z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="edu-eyebrow">PhishGuard Training Feedback</p>
+          <h2 id="edu-title" class="edu-title" tabindex="-1">
+            This Was a Simulated Phishing Page!
+          </h2>
+        </div>
+      </div>
+
+      <p class="edu-intro">
+        In a real attack, submitting credentials on a page like this would hand your account
+        directly to an attacker. Because this is a safe training simulation, your dummy input
+        was handled safely.
+      </p>
+
+      <!-- Explicit privacy guarantee -->
+      <div class="privacy-box" role="status">
+        <svg class="icon icon--check" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.2 14.3L6.5 12l1.4-1.4 2.9 2.9 5.3-5.3 1.4 1.4-6.7 6.7z"/>
+        </svg>
+        <div>
+          <strong>Your privacy is protected:</strong>
+          The password field was cleared immediately in your browser and was
+          <strong>never sent, saved, logged, or displayed</strong>.
+          <span id="save-status" class="save-status"></span>
+        </div>
+      </div>
+
+      <!-- Core educational explanation: How phishing pages trick users -->
+      <h3 class="section-heading">How Phishing Pages Trick Users</h3>
+      <div class="tactics-grid">
+        <article class="tactic-card">
+          <h4>1. Look-Alike URLs</h4>
+          <p>
+            Attackers register unfamiliar domains like
+            <code>campus-portal-verify.example</code> so a quick glance makes them look real.
+          </p>
+        </article>
+        <article class="tactic-card">
+          <h4>2. False Urgency</h4>
+          <p>
+            Messages warning that your account will be &ldquo;paused&rdquo; or &ldquo;locked&rdquo;
+            push you to act quickly without thinking.
+          </p>
+        </article>
+        <article class="tactic-card">
+          <h4>3. Trusted Branding</h4>
+          <p>
+            Clean white cards, school colors, and professional logos copy the look of legitimate
+            portals to earn instant trust.
+          </p>
+        </article>
+        <article class="tactic-card">
+          <h4>4. Padlock Deception</h4>
+          <p>
+            The HTTPS padlock only means traffic is encrypted—scam websites can easily get free
+            HTTPS certificates too.
+          </p>
+        </article>
+      </div>
+
+      <!-- Interactive beginner checklist -->
+      <div class="checklist-box">
+        <h3 class="section-heading">Quick Check: Which Red Flags Did You Notice?</h3>
+        <label class="checklist-item">
+          <input type="checkbox" class="flag-check">
+          <span>The suspicious domain name (<code>campus-portal-verify.example</code>)</span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" class="flag-check">
+          <span>The urgent notice threatening to pause my account</span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" class="flag-check">
+          <span>Being asked to verify my password right away</span>
+        </label>
+        <p class="checklist-feedback" id="checklist-feedback" aria-live="polite">
+          0 of 3 red flags checked — tick the clues you spotted above!
+        </p>
+      </div>
+
+      <!-- Defensive tips -->
+      <div class="tips-box">
+        <h3 class="section-heading">How to Stay Safe Next Time</h3>
+        <ul>
+          <li>Check the full domain name in your browser address bar before signing in.</li>
+          <li>Never click login links from unexpected emails—use your own bookmarks instead.</li>
+          <li>Use a password manager (it will refuse to autofill on mismatched domains).</li>
+          <li>Enable multi-factor authentication (MFA) for an extra layer of protection.</li>
+        </ul>
+      </div>
+
+      <!-- Return button & Results link -->
+      <div class="edu-actions">
+        <button type="button" class="btn btn--secondary" id="try-again-btn">
+          Back to Simulation
+        </button>
+        <a href="/results" class="btn btn--outline-link">
+          View Simulation Results
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>
+        PhishGuard &bull; Beginner Cybersecurity Awareness Simulator &bull;
+        <a href="/results" class="footer-link">Simulation Results</a>
+      </p>
+    </footer>
+  </main>
+
+  <!-- Beginner-friendly JavaScript (deferred so HTML loads first) -->
+  <script src="script.js" defer></script>
+</body>
+</html>
